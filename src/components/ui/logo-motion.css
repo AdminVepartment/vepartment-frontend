@@ -1,0 +1,332 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   Vepartment Logo Reveal — keyframe choreography
+   Geometry: exact paths from public/images/vepartment-logo-black.svg
+     master viewBox 215.65 × 209.7
+     chevron:  TL bbox 0     0    → 94.96  85.96   (centre  47.48,  42.98)
+     square:   TR bbox 128.39 0.44 → 211.47 83.51  (centre 169.93,  41.98)
+     dots:     BL bbox  2.90 119.31 →  92.06 207.73 (centre  47.48, 163.52)
+     ring:     BR bbox 124.21 118.25 → 215.66 209.7  (centre 169.94, 163.98)
+
+   ENTER: each quadrant translates from its outer corner inward (in SVG units)
+          and fades from 0 → 1 opacity.
+   PULSE: whole mark scales 1 → 1.05 → 1, transform-origin centre.
+   LOCK:  each quadrant translates back outward by a small amount (visually
+          "settling" to its locked position). Subtle, structural.
+   WORDMARK: opacity + Y translate, off the master SVG.
+   ────────────────────────────────────────────────────────────────────────── */
+
+.vep-reveal {
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-lock:  cubic-bezier(0.33, 1, 0.68, 1);
+  --mark-size: 240px;
+
+  /* In SVG userspace units (matches viewBox 215.65 × 209.7) */
+  --enter-dist: 30;          /* unitless — applied as transform translate(<n> px equivalent) */
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--mark-size) * 0.16);
+  color: #F0F0F2;
+  font-family: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.vep-mark {
+  display: block;
+  overflow: visible;          /* enter translates may exceed the viewBox briefly */
+  transform-origin: 50% 50%;
+}
+
+.vep-mark__chevron,
+.vep-mark__square,
+.vep-mark__dots,
+.vep-mark__ring {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  /* default static state — animations override */
+}
+
+/* Per-quadrant ENTER translates (in user units of the SVG userspace). The
+   chevron slides in from the upper-left, square from upper-right, dots from
+   lower-left, ring from lower-right. */
+@keyframes vep-enter-tl {
+  from { opacity: 0; transform: translate(-30px, -30px); }
+  to   { opacity: 1; transform: translate(0, 0); }
+}
+@keyframes vep-enter-tr {
+  from { opacity: 0; transform: translate(30px, -30px); }
+  to   { opacity: 1; transform: translate(0, 0); }
+}
+@keyframes vep-enter-bl {
+  from { opacity: 0; transform: translate(-30px, 30px); }
+  to   { opacity: 1; transform: translate(0, 0); }
+}
+@keyframes vep-enter-br {
+  from { opacity: 0; transform: translate(30px, 30px); }
+  to   { opacity: 1; transform: translate(0, 0); }
+}
+
+@keyframes vep-pulse {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* LOCK is a tight "snap" — the quadrants subtly nudge outward by ~1.5px to
+   their final placed position, then settle. This reads as a confident click
+   rather than a drift. */
+@keyframes vep-lock-tl {
+  0%   { transform: translate(2px, 2px);  }
+  100% { transform: translate(0, 0);      }
+}
+@keyframes vep-lock-tr {
+  0%   { transform: translate(-2px, 2px); }
+  100% { transform: translate(0, 0);      }
+}
+@keyframes vep-lock-bl {
+  0%   { transform: translate(2px, -2px); }
+  100% { transform: translate(0, 0);      }
+}
+@keyframes vep-lock-br {
+  0%   { transform: translate(-2px,-2px); }
+  100% { transform: translate(0, 0);      }
+}
+
+/* ── Wordmark ─────────────────────────────────────────────────────────── */
+.vep-reveal__wordmark {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--vep-fg, #F0F0F2);
+  font-size: calc(var(--mark-size) * 0.085);
+  opacity: 0;
+  transform: translateY(8px);
+}
+@keyframes vep-wordmark-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   VARIANT 1 — FULL (2.5s)
+   ENTER 0–0.8 → PULSE 0.8–1.4 → LOCK 1.4–1.8 → WORDMARK 1.8–2.5
+   ──────────────────────────────────────────────────────────────────────── */
+.vep-reveal--full .vep-mark__chevron { animation: vep-enter-tl 0.8s var(--ease-enter) 0s   both, vep-lock-tl 0.4s var(--ease-lock) 1.4s both; }
+.vep-reveal--full .vep-mark__square  { animation: vep-enter-tr 0.8s var(--ease-enter) 0s   both, vep-lock-tr 0.4s var(--ease-lock) 1.4s both; }
+.vep-reveal--full .vep-mark__dots    { animation: vep-enter-bl 0.8s var(--ease-enter) 0s   both, vep-lock-bl 0.4s var(--ease-lock) 1.4s both; }
+.vep-reveal--full .vep-mark__ring    { animation: vep-enter-br 0.8s var(--ease-enter) 0s   both, vep-lock-br 0.4s var(--ease-lock) 1.4s both; }
+.vep-reveal--full .vep-mark          { animation: vep-pulse 0.6s var(--ease-enter) 0.8s both; }
+.vep-reveal--full .vep-reveal__wordmark { animation: vep-wordmark-in 0.7s var(--ease-enter) 1.8s both; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   VARIANT 2 — QUICK (1.2s) — no pulse
+   ──────────────────────────────────────────────────────────────────────── */
+.vep-reveal--quick .vep-mark__chevron { animation: vep-enter-tl 0.5s var(--ease-enter) 0s both, vep-lock-tl 0.3s var(--ease-lock) 0.5s both; }
+.vep-reveal--quick .vep-mark__square  { animation: vep-enter-tr 0.5s var(--ease-enter) 0s both, vep-lock-tr 0.3s var(--ease-lock) 0.5s both; }
+.vep-reveal--quick .vep-mark__dots    { animation: vep-enter-bl 0.5s var(--ease-enter) 0s both, vep-lock-bl 0.3s var(--ease-lock) 0.5s both; }
+.vep-reveal--quick .vep-mark__ring    { animation: vep-enter-br 0.5s var(--ease-enter) 0s both, vep-lock-br 0.3s var(--ease-lock) 0.5s both; }
+.vep-reveal--quick .vep-reveal__wordmark { animation: vep-wordmark-in 0.4s var(--ease-enter) 0.8s both; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   VARIANT 3 — ICON (0.8s) — mark only, no wordmark
+   ──────────────────────────────────────────────────────────────────────── */
+.vep-reveal--icon .vep-mark__chevron { animation: vep-enter-tl 0.5s var(--ease-enter) 0s both, vep-lock-tl 0.3s var(--ease-lock) 0.5s both; }
+.vep-reveal--icon .vep-mark__square  { animation: vep-enter-tr 0.5s var(--ease-enter) 0s both, vep-lock-tr 0.3s var(--ease-lock) 0.5s both; }
+.vep-reveal--icon .vep-mark__dots    { animation: vep-enter-bl 0.5s var(--ease-enter) 0s both, vep-lock-bl 0.3s var(--ease-lock) 0.5s both; }
+.vep-reveal--icon .vep-mark__ring    { animation: vep-enter-br 0.5s var(--ease-enter) 0s both, vep-lock-br 0.3s var(--ease-lock) 0.5s both; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   VARIANT 4 — STAGGER (3.0s) — quadrants enter one at a time, 0.4s apart
+   Order: chevron → square → ring → dots (clockwise from TL).
+   ──────────────────────────────────────────────────────────────────────── */
+.vep-reveal--stagger .vep-mark__chevron { animation: vep-enter-tl 0.6s var(--ease-enter) 0.0s both, vep-lock-tl 0.3s var(--ease-lock) 2.0s both; }
+.vep-reveal--stagger .vep-mark__square  { animation: vep-enter-tr 0.6s var(--ease-enter) 0.4s both, vep-lock-tr 0.3s var(--ease-lock) 2.0s both; }
+.vep-reveal--stagger .vep-mark__ring    { animation: vep-enter-br 0.6s var(--ease-enter) 0.8s both, vep-lock-br 0.3s var(--ease-lock) 2.0s both; }
+.vep-reveal--stagger .vep-mark__dots    { animation: vep-enter-bl 0.6s var(--ease-enter) 1.2s both, vep-lock-bl 0.3s var(--ease-lock) 2.0s both; }
+.vep-reveal--stagger .vep-reveal__wordmark { animation: vep-wordmark-in 0.7s var(--ease-enter) 2.3s both; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   VARIANT 5 — DIAGONAL (2.6s) — TL → BR sweep
+   chevron then dots+square (paired) then ring. Reads like a diagonal scan.
+   ──────────────────────────────────────────────────────────────────────── */
+.vep-reveal--diagonal .vep-mark__chevron { animation: vep-enter-tl 0.55s var(--ease-enter) 0.0s both, vep-lock-tl 0.3s var(--ease-lock) 1.7s both; }
+.vep-reveal--diagonal .vep-mark__dots    { animation: vep-enter-bl 0.55s var(--ease-enter) 0.35s both, vep-lock-bl 0.3s var(--ease-lock) 1.7s both; }
+.vep-reveal--diagonal .vep-mark__square  { animation: vep-enter-tr 0.55s var(--ease-enter) 0.35s both, vep-lock-tr 0.3s var(--ease-lock) 1.7s both; }
+.vep-reveal--diagonal .vep-mark__ring    { animation: vep-enter-br 0.55s var(--ease-enter) 0.7s both, vep-lock-br 0.3s var(--ease-lock) 1.7s both; }
+.vep-reveal--diagonal .vep-reveal__wordmark { animation: vep-wordmark-in 0.7s var(--ease-enter) 2.0s both; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   VARIANT 6 — SCALE STAGGER (2.8s) — quadrants pop in (scale 0.6 → 1) in
+   sequence, no translate. Reads more typographic.
+   ──────────────────────────────────────────────────────────────────────── */
+@keyframes vep-scale-in {
+  from { opacity: 0; transform: scale(0.65); }
+  to   { opacity: 1; transform: scale(1);    }
+}
+.vep-reveal--scale .vep-mark__chevron,
+.vep-reveal--scale .vep-mark__square,
+.vep-reveal--scale .vep-mark__dots,
+.vep-reveal--scale .vep-mark__ring { transform-box: fill-box; transform-origin: center; }
+.vep-reveal--scale .vep-mark__chevron { animation: vep-scale-in 0.55s var(--ease-enter) 0.0s both; }
+.vep-reveal--scale .vep-mark__square  { animation: vep-scale-in 0.55s var(--ease-enter) 0.4s both; }
+.vep-reveal--scale .vep-mark__ring    { animation: vep-scale-in 0.55s var(--ease-enter) 0.8s both; }
+.vep-reveal--scale .vep-mark__dots    { animation: vep-scale-in 0.55s var(--ease-enter) 1.2s both; }
+.vep-reveal--scale .vep-reveal__wordmark { animation: vep-wordmark-in 0.7s var(--ease-enter) 2.0s both; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   VARIANT 7 — REVERSE (3.0s) — counter-clockwise from BR
+   ring → dots → square → chevron. Subverts the natural reading order.
+   ──────────────────────────────────────────────────────────────────────── */
+.vep-reveal--reverse .vep-mark__ring    { animation: vep-enter-br 0.6s var(--ease-enter) 0.0s both, vep-lock-br 0.3s var(--ease-lock) 2.0s both; }
+.vep-reveal--reverse .vep-mark__dots    { animation: vep-enter-bl 0.6s var(--ease-enter) 0.4s both, vep-lock-bl 0.3s var(--ease-lock) 2.0s both; }
+.vep-reveal--reverse .vep-mark__square  { animation: vep-enter-tr 0.6s var(--ease-enter) 0.8s both, vep-lock-tr 0.3s var(--ease-lock) 2.0s both; }
+.vep-reveal--reverse .vep-mark__chevron { animation: vep-enter-tl 0.6s var(--ease-enter) 1.2s both, vep-lock-tl 0.3s var(--ease-lock) 2.0s both; }
+.vep-reveal--reverse .vep-reveal__wordmark { animation: vep-wordmark-in 0.7s var(--ease-enter) 2.3s both; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   VARIANT 8 — CONVERGE (2.6s) — quadrants slide IN from outside the mark
+   (from beyond their corners) toward centre, opposite of stagger's nudge.
+   ──────────────────────────────────────────────────────────────────────── */
+@keyframes vep-converge-tl { from { opacity: 0; transform: translate(-60px, -60px); } to { opacity: 1; transform: translate(0, 0); } }
+@keyframes vep-converge-tr { from { opacity: 0; transform: translate( 60px, -60px); } to { opacity: 1; transform: translate(0, 0); } }
+@keyframes vep-converge-bl { from { opacity: 0; transform: translate(-60px,  60px); } to { opacity: 1; transform: translate(0, 0); } }
+@keyframes vep-converge-br { from { opacity: 0; transform: translate( 60px,  60px); } to { opacity: 1; transform: translate(0, 0); } }
+.vep-reveal--converge .vep-mark__chevron { animation: vep-converge-tl 0.7s var(--ease-enter) 0.0s both; }
+.vep-reveal--converge .vep-mark__square  { animation: vep-converge-tr 0.7s var(--ease-enter) 0.3s both; }
+.vep-reveal--converge .vep-mark__ring    { animation: vep-converge-br 0.7s var(--ease-enter) 0.6s both; }
+.vep-reveal--converge .vep-mark__dots    { animation: vep-converge-bl 0.7s var(--ease-enter) 0.9s both; }
+.vep-reveal--converge .vep-reveal__wordmark { animation: vep-wordmark-in 0.7s var(--ease-enter) 1.9s both; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   LOOPS — for in-app loaders / waiting states. All infinite.
+   Mark stays fully visible; quadrants emphasise via opacity/scale only.
+   No translate (loaders shouldn't drift), no overshoot, no decoration.
+   ──────────────────────────────────────────────────────────────────────── */
+
+/* Loaders need every quadrant to start at full visibility (the entry
+   keyframes above set opacity:0 as a default). Reset that here. */
+.vep-reveal--loop-cycle .vep-mark__chevron,
+.vep-reveal--loop-cycle .vep-mark__square,
+.vep-reveal--loop-cycle .vep-mark__dots,
+.vep-reveal--loop-cycle .vep-mark__ring,
+.vep-reveal--loop-breath .vep-mark__chevron,
+.vep-reveal--loop-breath .vep-mark__square,
+.vep-reveal--loop-breath .vep-mark__dots,
+.vep-reveal--loop-breath .vep-mark__ring,
+.vep-reveal--loop-trace .vep-mark__chevron,
+.vep-reveal--loop-trace .vep-mark__square,
+.vep-reveal--loop-trace .vep-mark__dots,
+.vep-reveal--loop-trace .vep-mark__ring,
+.vep-reveal--loop-snake .vep-mark__chevron,
+.vep-reveal--loop-snake .vep-mark__square,
+.vep-reveal--loop-snake .vep-mark__dots,
+.vep-reveal--loop-snake .vep-mark__ring {
+  opacity: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* LOOP A — CYCLE (2.0s) — each quadrant brightens in sequence (clockwise).
+   The "active" quadrant scales 1 → 1.08 and opacity 0.25 → 1; rest sit
+   at 0.25. Reads as a status indicator "scanning" the four pillars. */
+@keyframes vep-loop-cycle-1 {
+  0%, 100% { opacity: 1;    transform: scale(1.06); }
+  25%      { opacity: 0.22; transform: scale(1);    }
+  50%      { opacity: 0.22; transform: scale(1);    }
+  75%      { opacity: 0.22; transform: scale(1);    }
+}
+@keyframes vep-loop-cycle-2 {
+  0%, 100% { opacity: 0.22; transform: scale(1);    }
+  25%      { opacity: 1;    transform: scale(1.06); }
+  50%      { opacity: 0.22; transform: scale(1);    }
+  75%      { opacity: 0.22; transform: scale(1);    }
+}
+@keyframes vep-loop-cycle-3 {
+  0%, 100% { opacity: 0.22; transform: scale(1);    }
+  25%      { opacity: 0.22; transform: scale(1);    }
+  50%      { opacity: 1;    transform: scale(1.06); }
+  75%      { opacity: 0.22; transform: scale(1);    }
+}
+@keyframes vep-loop-cycle-4 {
+  0%, 100% { opacity: 0.22; transform: scale(1);    }
+  25%      { opacity: 0.22; transform: scale(1);    }
+  50%      { opacity: 0.22; transform: scale(1);    }
+  75%      { opacity: 1;    transform: scale(1.06); }
+}
+.vep-reveal--loop-cycle .vep-mark__chevron { animation: vep-loop-cycle-1 2.0s linear infinite; }
+.vep-reveal--loop-cycle .vep-mark__square  { animation: vep-loop-cycle-2 2.0s linear infinite; }
+.vep-reveal--loop-cycle .vep-mark__ring    { animation: vep-loop-cycle-3 2.0s linear infinite; }
+.vep-reveal--loop-cycle .vep-mark__dots    { animation: vep-loop-cycle-4 2.0s linear infinite; }
+
+/* LOOP B — BREATH (3.0s) — whole mark pulses opacity 0.5 ↔ 1 with a slight
+   1.0 ↔ 1.04 scale. Calmest of the four. Use for long-running tasks. */
+@keyframes vep-loop-breath {
+  0%, 100% { opacity: 0.55; transform: scale(1);    }
+  50%      { opacity: 1;    transform: scale(1.035); }
+}
+.vep-reveal--loop-breath .vep-mark { animation: vep-loop-breath 2.4s var(--ease-enter) infinite; transform-origin: 50% 50%; }
+
+/* LOOP C — TRACE (2.4s) — quadrants flash one at a time (clockwise) but the
+   inactive ones drop to 0 (not 0.22). Higher contrast — feels like a
+   tracer/scanner. Use for "system check" states. */
+@keyframes vep-loop-trace-1 {
+  0%, 22%, 100% { opacity: 1; }
+  25%, 97%      { opacity: 0; }
+}
+@keyframes vep-loop-trace-2 {
+  0%, 22%   { opacity: 0; }
+  25%, 47%  { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes vep-loop-trace-3 {
+  0%, 47%   { opacity: 0; }
+  50%, 72%  { opacity: 1; }
+  75%, 100% { opacity: 0; }
+}
+@keyframes vep-loop-trace-4 {
+  0%, 72%   { opacity: 0; }
+  75%, 97%  { opacity: 1; }
+  100%      { opacity: 0; }
+}
+.vep-reveal--loop-trace .vep-mark__chevron { animation: vep-loop-trace-1 2.4s steps(1, end) infinite; }
+.vep-reveal--loop-trace .vep-mark__square  { animation: vep-loop-trace-2 2.4s steps(1, end) infinite; }
+.vep-reveal--loop-trace .vep-mark__ring    { animation: vep-loop-trace-3 2.4s steps(1, end) infinite; }
+.vep-reveal--loop-trace .vep-mark__dots    { animation: vep-loop-trace-4 2.4s steps(1, end) infinite; }
+
+/* LOOP D — SNAKE (2.4s) — two adjacent quadrants are bright, two are dim,
+   and the bright pair rotates around the mark every cycle. Reads like a
+   loading bar wrapping around a square. */
+@keyframes vep-loop-snake-tl  { /* chevron */
+  0%, 100% { opacity: 1; }
+  25%      { opacity: 1; }
+  50%, 75% { opacity: 0.22; }
+}
+@keyframes vep-loop-snake-tr  { /* square */
+  0%, 50%  { opacity: 1; }
+  75%, 100%{ opacity: 0.22; }
+}
+@keyframes vep-loop-snake-br  { /* ring */
+  0%, 25%  { opacity: 0.22; }
+  50%, 100%{ opacity: 1; }
+}
+@keyframes vep-loop-snake-bl  { /* dots */
+  0%       { opacity: 0.22; }
+  25%, 50% { opacity: 0.22; }
+  75%, 100%{ opacity: 1; }
+}
+.vep-reveal--loop-snake .vep-mark__chevron { animation: vep-loop-snake-tl 2.0s linear infinite; }
+.vep-reveal--loop-snake .vep-mark__square  { animation: vep-loop-snake-tr 2.0s linear infinite; }
+.vep-reveal--loop-snake .vep-mark__ring    { animation: vep-loop-snake-br 2.0s linear infinite; }
+.vep-reveal--loop-snake .vep-mark__dots    { animation: vep-loop-snake-bl 2.0s linear infinite; }
+
+/* Reduced motion: hold final state. */
+@media (prefers-reduced-motion: reduce) {
+  .vep-mark__chevron,
+  .vep-mark__square,
+  .vep-mark__dots,
+  .vep-mark__ring,
+  .vep-mark,
+  .vep-reveal__wordmark { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
